@@ -15,6 +15,9 @@ public class UpdateLatestPositionEventHandler : IEventHandler<PositionUpdatedEve
 
     public async Task HandleAsync(PositionUpdatedEvent @event)
     {
+        if (@event == null)
+            throw new ArgumentNullException(nameof(@event), "Event cannot be null");
+
         await _store.UpdatePosition(new Position(@event.vehicleId, @event.latitude, @event.longtitude, @event.timeStamp));
     }
 }

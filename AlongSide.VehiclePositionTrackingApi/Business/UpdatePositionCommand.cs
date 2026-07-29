@@ -15,13 +15,27 @@ public class UpdatePositionCommand
 
     public async Task<UpdatePositionResult> HandleAsync(PositionUpdateRequest request)
     {
-        //Validate the request
+        if (request == null)
+            return new UpdatePositionResult(false, true, "Request cannot be null");
 
-        await _eventPublisher.PublicAsync(new PositionUpdatedEvent(request.vehicleId, request.latitude, request.longtitude, DateTime.UtcNow));
+        if (request.vehicleId <= 0)
+            return new UpdatePositionResult(false, true, "Vehicle ID must be greater than 0");
 
-        //Handle errors too
+        if (request.latitude < -90 || request.latitude > 90)
+            return new UpdatePositionResult(false, true, "Latitude must be between -90 and 90 degrees");
 
-        return new UpdatePositionResult(true, false, "Success");
+        if (request.longtitude < -180 || request.longtitude > 180)
+            return new UpdatePositionResult(false, true, "Longitude must be between -180 and 180 degrees");
+
+        try
+        {
+            await _eventPublisher.PublicAsync(new PositionUpdatedEvent(request.vehicleId, request.latitude, request.longtitude, DateTime.UtcNow));
+            return new UpdatePositionResult(true, false, "Success");
+        }
+        catch (Exception ex)
+        {
+            return new UpdatePositionResult(false, false, $"An error occurred: {ex.Message}");
+        }
     }
 }
 

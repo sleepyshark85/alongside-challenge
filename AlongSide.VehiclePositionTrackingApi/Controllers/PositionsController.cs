@@ -24,20 +24,38 @@ namespace AlongSide.VehiclePositionTrackingApi.Controllers
             var result = await _updateCommand.HandleAsync(request);
 
             if (result.IsSuccess)
-                return Ok();
+                return Ok(new { message = result.Message });
             else if (result.ValidationFailed)
-                return BadRequest(result.Message);
+                return BadRequest(new { error = result.Message });
             else
-                return Problem();
+                return StatusCode(500, new { error = result.Message });
         }
 
         [HttpGet]
         [Route("{id}")]
         public async Task<ActionResult> GetPosition(int id)
         {
-            var result = await _positionQuery.HandleAsync(id);
+            try
+            {
+                var result = await _positionQuery.HandleAsync(id);
 
-            return result is not null ? Ok(result) : NotFound();
+                if (result is null)
+                    return NotFound(new { error = $"Position not found for vehicle {id}" });
+
+                return Ok(result);
+            }
+            catch (ArgumentException ex)
+            {
+                return BadRequest(new { error = ex.Message });
+            }
+            catch (InvalidOperationException ex)
+            {
+                return StatusCode(500, new { error = ex.Message });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new { error = "An unexpected error occurred", details = ex.Message });
+            }
         }
     }
 
