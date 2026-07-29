@@ -1,0 +1,6 @@
+@AlongSide.VehiclePositionTrackingApi_HostAddress = http://localhost:5298
+
+GET {{AlongSide.VehiclePositionTrackingApi_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
